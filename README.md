@@ -9,121 +9,70 @@ LOGABASE est une plateforme backend indépendante inspirée des plateformes BaaS
 - **LOGABASE AUTH** : comptes, sessions et permissions.
 - **LOGABASE STORAGE** : fichiers et médias.
 - **LOGABASE API** : interface HTTP destinée aux applications clientes.
-- **LOGABASE DASHBOARD** : administration et supervision.
+- **LOGABASE DASHBOARD** : console web d'administration.
 
 ## Démarrage local
 
 Prérequis : Node.js 22 ou supérieur et PostgreSQL.
 
-```bash
-npm install
-cp .env.example .env
-```
+Installez les dépendances avec npm install, copiez .env.example vers .env, puis renseignez DATABASE_URL.
 
-Renseignez `DATABASE_URL` dans le fichier `.env`, puis démarrez l'API :
+Démarrage : npm run dev
 
-```bash
-npm run dev
-```
-
-L'API écoute par défaut sur le port 3000.
+- API : http://localhost:3000
+- Console : http://localhost:3000/dashboard
 
 ## API
 
-Santé :
-- `GET /health` : vérifie que le processus API répond.
-- `GET /health/ready` : vérifie que PostgreSQL est configuré et joignable.
+Santé : GET /health et GET /health/ready.
 
-Comptes et sessions :
-- `POST /auth/register` : crée un compte (mot de passe de 12 à 128 caractères).
-- `POST /auth/login` : ouvre une session.
-- `POST /auth/logout` : révoque la session courante.
-- `GET /auth/me` : retourne l'utilisateur de la session courante.
+Comptes et sessions : POST /auth/register, POST /auth/login, POST /auth/logout et GET /auth/me.
 
-Projets (session requise) :
-- `GET /projects` : liste les projets accessibles à l'utilisateur.
-- `POST /projects` : crée un projet et attribue le rôle owner au créateur.
-- `GET /projects/:id` : affiche un projet auquel l'utilisateur appartient.
-- `PATCH /projects/:id` : modifie le nom ou le slug (owner/admin).
-- `DELETE /projects/:id` : supprime un projet (owner uniquement).
+Projets (session requise) : GET /projects, POST /projects, GET /projects/:id, PATCH /projects/:id (owner/admin) et DELETE /projects/:id (owner uniquement).
 
-Clés API :
-- `GET /projects/:id/keys` : liste les clés (owner/admin).
-- `POST /projects/:id/keys` : crée une clé avec des scopes limités. Le secret complet n'est retourné qu'une seule fois.
-- `DELETE /projects/:id/keys/:keyId` : révoque une clé.
-- `GET /v1/project` : vérifie une clé transmise dans l'en-tête `x-logabase-key` et retourne les informations du projet.
+Clés API : GET /projects/:id/keys, POST /projects/:id/keys (secret montré une seule fois), DELETE /projects/:id/keys/:keyId et GET /v1/project avec l'en-tête x-logabase-key.
 
-Stockage :
-- `GET /projects/:id/storage` : liste les fichiers du projet.
-- `POST /projects/:id/storage` : téléverse un fichier (multipart, 10 Mo maximum).
-- `GET /projects/:id/storage/:objectId` : télécharge un fichier.
-- `DELETE /projects/:id/storage/:objectId` : supprime un fichier.
+Stockage : GET /projects/:id/storage, POST /projects/:id/storage (multipart, 10 Mo maximum), GET /projects/:id/storage/:objectId et DELETE /projects/:id/storage/:objectId.
 
 Les sessions sont des jetons aléatoires stockés sous forme de hash en base et transmis dans un cookie HttpOnly, SameSite Strict. En production, le cookie utilise Secure. Les routes de création de compte et de connexion sont limitées en fréquence. Les secrets des clés API ne sont jamais stockés en clair.
 
 ## Base de données
 
-Appliquez les migrations dans l'ordre après avoir créé une base PostgreSQL :
+Appliquez dans l'ordre les migrations SQL 0001_initial_schema.sql, 0002_auth.sql et 0003_storage.sql dans le dossier database/migrations après avoir créé une base PostgreSQL.
 
-```bash
-psql "$DATABASE_URL" -f database/migrations/0001_initial_schema.sql
-psql "$DATABASE_URL" -f database/migrations/0002_auth.sql
-psql "$DATABASE_URL" -f database/migrations/0003_storage.sql
-```
+Les migrations créent les projets, clés API, membres, journaux d'audit, comptes, sessions et métadonnées des fichiers.
 
-La migration initiale crée les projets, clés API, membres, journaux d'audit et versions de schéma. Les migrations suivantes ajoutent les comptes, sessions et métadonnées des fichiers.
+Les fichiers sont enregistrés localement dans .logabase-storage par défaut. Ce mode convient au développement et à une instance unique ; en production multi-instance, il faudra un volume persistant ou un adaptateur de stockage objet durable.
 
-Les fichiers sont enregistrés localement dans `.logabase-storage` par défaut. Ce mode convient au développement et à une instance unique ; en production multi-instance, il faudra un volume persistant ou un adaptateur de stockage objet durable.
+Ne commitez jamais .env, un mot de passe ou une clé réelle.
 
-Ne commitez jamais le fichier `.env`, un mot de passe ou une clé réelle. Utilisez des secrets distincts pour chaque environnement.
+## Console web
+
+La console fournit une page de connexion/inscription, l'état du service, la liste des projets et la création de projets. Elle est servie par l'API sur /dashboard.
 
 ## Commandes
 
-- `npm run dev` : démarre l'API en mode développement.
-- `npm run typecheck` : vérifie les types TypeScript.
-- `npm test` : exécute les tests automatisés.
-- `npm run build` : compile le projet.
+- npm run dev : démarre l'API en mode développement.
+- npm run typecheck : vérifie les types TypeScript.
+- npm test : exécute les tests automatisés.
+- npm run build : compile le projet.
 
-GitHub Actions exécute ces vérifications à chaque push sur `main` et lors des pull requests.
+GitHub Actions exécute ces vérifications à chaque push sur main et lors des pull requests.
 
 ## Architecture actuelle
 
-```
-apps/
-  api/
-    src/
-      app.ts
-      auth/
-        crypto.ts
-        session.ts
-      database.ts
-      server.ts
-      routes/
-        api-keys.ts
-        auth.ts
-        health.ts
-        projects.ts
-        ready.ts
-        storage.ts
-    test/
-      auth-crypto.test.ts
-      health.test.ts
-database/
-  migrations/
-    0001_initial_schema.sql
-    0002_auth.sql
-    0003_storage.sql
-.github/
-  workflows/
-    ci.yml
-.env.example
-```
+- apps/api/src/auth : cryptographie et sessions.
+- apps/api/src/routes : routes API, AUTH, CORE, clés, stockage et dashboard.
+- apps/api/test : tests automatisés.
+- apps/dashboard/index.html : console web.
+- database/migrations : migrations PostgreSQL.
+- .github/workflows/ci.yml : validation continue.
 
 ## État du développement
 
-**Socle API, AUTH, gestion des projets, clés API et stockage local initial.** Les endpoints de compte, session, gestion des projets, création/révocation de clés et téléversement de fichiers sont présents. Les contrôles d'accès aux projets reposent sur les appartenances et les rôles.
+Première version du socle API, AUTH, CORE, clés API, stockage local et console web. Les endpoints de compte, session, gestion des projets, création/révocation de clés, téléversement de fichiers et console de base sont présents.
 
-La vérification d'adresse, la récupération de compte, l'authentification multifacteur, les invitations, une API de données générique, le stockage objet durable et le dashboard restent à développer. La base PostgreSQL doit être configurée et les migrations appliquées avant utilisation.
+La vérification d'adresse, la récupération de compte, l'authentification multifacteur, les invitations, une API de données générique, le stockage objet durable, les politiques de sécurité par ligne et un dashboard complet restent à développer. PostgreSQL doit être configuré et les migrations appliquées avant utilisation.
 
 ## Principes
 
