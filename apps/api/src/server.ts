@@ -1,17 +1,6 @@
-import Fastify from "fastify";
-import { closeDatabase } from "./database.js";
-import { registerHealthRoute } from "./routes/health.js";
-import { registerReadyRoute } from "./routes/ready.js";
+import { buildApp } from "./app.js";
 
-const app = Fastify({ logger: true });
-
-await registerHealthRoute(app);
-await registerReadyRoute(app);
-
-app.addHook("onClose", async () => {
-  await closeDatabase();
-});
-
+const app = await buildApp();
 const port = Number(process.env.PORT ?? 3000);
 const host = process.env.HOST ?? "0.0.0.0";
 
