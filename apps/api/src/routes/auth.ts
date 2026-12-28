@@ -81,7 +81,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
       const user = result.rows[0];
       const valid = user
         ? await verifyPassword(password, user.password_hash)
-        : await verifyPassword(password, "scrypt:16384:8:1:AAAAAAAAAAAAAAAAAAAAAA==:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==");
+        : (await hashPassword(password), false);
       if (!user || !valid) {
         return reply.code(401).send({ error: "invalid_credentials" });
       }
