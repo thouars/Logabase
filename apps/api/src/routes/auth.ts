@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import { database } from "../database.js";
 import {
   createSessionToken,
@@ -12,7 +12,7 @@ const SESSION_DAYS = 14;
 const COOKIE_NAME = "logabase_session";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function setSessionCookie(reply: Parameters<FastifyInstance["get"]>[1] extends never ? never : any, token: string) {
+function setSessionCookie(reply: FastifyReply, token: string): void {
   reply.setCookie(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -25,6 +25,7 @@ function setSessionCookie(reply: Parameters<FastifyInstance["get"]>[1] extends n
 export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Body: { email?: string; password?: string } }>(
     "/auth/register",
+    { config: { rateLimit: { max: 5, timeWindow: "15 minutes" } } },
     async (request, reply) => {
       if (!database) return reply.code(503).send({ error: "database_unavailable" });
 
@@ -63,6 +64,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
 
   app.post<{ Body: { email?: string; password?: string } }>(
     "/auth/login",
+    { config: { rateLimit: { max: 5, timeWindow: "15 minutes" } } },
     async (request, reply) => {
       if (!database) return reply.code(503).send({ error: "database_unavailable" });
 
@@ -79,7 +81,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
       const user = result.rows[0];
       const valid = user
         ? await verifyPassword(password, user.password_hash)
-        : await verifyPassword(password, "invalid");
+        : await verifyPassword(password, "scrypt:16384:8:1:AAAAAAAAAAAAAAAAAAAAAA==:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==");
       if (!user || !valid) {
         return reply.code(401).send({ error: "invalid_credentials" });
       }
@@ -95,10 +97,10 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
   );
 
   app.post("/auth/logout", async (request, reply) => {
-    if (database && request.cookies.logabase_session) {
+    if (database && request.cookies[COOKIE_NAME]) {
       await database.query(
         "DELETE FROM auth_sessions WHERE token_hash = $1",
-        [hashSessionToken(request.cookies.logabase_session)],
+        [hashSessionToken(request.cookies[COOKIE_NAME])],
       );
     }
     reply.clearCookie(COOKIE_NAME, { path: "/" });
