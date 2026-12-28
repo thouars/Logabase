@@ -18,7 +18,7 @@ export async function hashPassword(password: string): Promise<string> {
     maxmem: 64 * 1024 * 1024,
   })) as Buffer;
 
-  return `scrypt:16384:8:1:${salt.toString("base64")}: ${derived.toString("base64")}`.replace(": ", ":");
+  return `scrypt:16384:8:1:${salt.toString("base64")}:${derived.toString("base64")}`;
 }
 
 export async function verifyPassword(
