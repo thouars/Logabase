@@ -1,28 +1,55 @@
 # LOGABASE
 
-LOGABASE est une plateforme backend indépendante inspirée des outils BaaS comme Supabase. L'objectif est de construire progressivement notre propre socle : API, gestion des projets, authentification, base de données et stockage.
+LOGABASE est une plateforme backend indépendante inspirée des plateformes BaaS. Le projet construit progressivement son propre socle technique : API, gestion des projets, authentification, base de données et stockage.
 
-## Modules
+## Modules prévus
 
-- **Core** : configuration et orchestration des projets.
-- **Database** : accès PostgreSQL et gestion du schéma.
-- **Auth** : comptes, sessions et permissions.
-- **Storage** : fichiers et médias.
-- **API** : interface HTTP destinée aux applications clientes.
-- **Dashboard** : interface d'administration.
+- **LOGABASE CORE** : configuration et orchestration des projets.
+- **LOGABASE DATABASE** : PostgreSQL, tables, relations et migrations.
+- **LOGABASE AUTH** : comptes, sessions et permissions.
+- **LOGABASE STORAGE** : fichiers et médias.
+- **LOGABASE API** : interface HTTP destinée aux applications clientes.
+- **LOGABASE DASHBOARD** : administration et supervision.
 
-## Démarrage
+## Démarrage local
 
-Le dépôt contient le socle initial du service API, développé en TypeScript avec Node.js et Fastify.
-
-Prérequis : Node.js 20 ou supérieur.
+Prérequis : Node.js 20 ou supérieur et PostgreSQL.
 
 ```bash
 npm install
+cp .env.example .env
+```
+
+Renseignez `DATABASE_URL` dans le fichier `.env`, puis démarrez l'API :
+
+```bash
 npm run dev
 ```
 
-L'API expose `GET /health` pour vérifier son état.
+L'API écoute par défaut sur le port 3000.
+
+## Vérification de l'API
+
+- `GET /health` : vérifie que le processus API répond.
+- `GET /health/ready` : vérifie que PostgreSQL est configuré et joignable. Retourne HTTP 503 si la base est absente ou indisponible.
+
+## Base de données
+
+La première migration crée les tables de contrôle suivantes :
+
+- `projects` : projets LOGABASE.
+- `project_api_keys` : clés API dont seul le hash du secret est stocké.
+- `project_members` : membres et rôles par projet.
+- `audit_logs` : journal d'audit.
+- `logabase_schema_migrations` : versions de schéma appliquées.
+
+Après avoir créé une base PostgreSQL, appliquez la migration initiale :
+
+```bash
+psql "$DATABASE_URL" -f database/migrations/0001_initial_schema.sql
+```
+
+Ne commitez jamais le fichier `.env`, un mot de passe ou une clé réelle. Utilisez des secrets distincts pour chaque environnement.
 
 ## Architecture actuelle
 
@@ -30,17 +57,27 @@ L'API expose `GET /health` pour vérifier son état.
 apps/
   api/
     src/
+      database.ts
       server.ts
-      routes/health.ts
+      routes/
+        health.ts
+        ready.ts
+database/
+  migrations/
+    0001_initial_schema.sql
+.env.example
 ```
+
+## État du développement
+
+**Phase 1 — socle technique en cours.** Le serveur HTTP, le pool PostgreSQL, les contrôles de disponibilité et le premier schéma de gestion sont présents dans le dépôt.
+
+L'authentification, les endpoints de gestion de projets, les clés API utilisables, le stockage de fichiers et le dashboard ne sont pas encore implémentés. La migration SQL doit être appliquée à une instance PostgreSQL avant que le contrôle de disponibilité puisse répondre positivement.
 
 ## Principes
 
 - Construire et maîtriser le code de LOGABASE.
 - Ne jamais exposer les secrets dans le dépôt.
-- Ajouter les modules progressivement, avec tests et documentation.
-- Ne pas présenter une fonctionnalité comme opérationnelle avant son implémentation et sa validation.
-
-## État du projet
-
-Phase 1 — initialisation du dépôt et du serveur API.
+- Développer chaque module avec des tests et une documentation.
+- Séparer les données et les permissions entre les projets.
+- Ne pas déclarer une fonctionnalité opérationnelle avant de l'avoir testée.
