@@ -57,20 +57,35 @@ Ne commitez jamais le fichier `.env`, un mot de passe ou une clé réelle. Utili
 apps/
   api/
     src/
+      app.ts
       database.ts
       server.ts
       routes/
         health.ts
         ready.ts
+    test/
+      health.test.ts
 database/
   migrations/
     0001_initial_schema.sql
+.github/
+  workflows/
+    ci.yml
 .env.example
 ```
 
+## Commandes
+
+- `npm run dev` : démarre l'API en mode développement.
+- `npm run typecheck` : vérifie les types TypeScript.
+- `npm test` : exécute les tests de l'API.
+- `npm run build` : compile le projet.
+
+Une pipeline GitHub Actions exécute ces vérifications à chaque push sur `main` et lors des pull requests.
+
 ## État du développement
 
-**Phase 1 — socle technique en cours.** Le serveur HTTP, le pool PostgreSQL, les contrôles de disponibilité et le premier schéma de gestion sont présents dans le dépôt.
+**Phase 1 — socle technique en cours.** Le serveur HTTP, le pool PostgreSQL, les contrôles de disponibilité, le premier schéma de gestion et un test de santé sont présents dans le dépôt.
 
 L'authentification, les endpoints de gestion de projets, les clés API utilisables, le stockage de fichiers et le dashboard ne sont pas encore implémentés. La migration SQL doit être appliquée à une instance PostgreSQL avant que le contrôle de disponibilité puisse répondre positivement.
 
