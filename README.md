@@ -17,18 +17,17 @@ La console est servie par le backend sur la route `/dashboard`. Après déploiem
 
 La console contient l'inscription et la connexion, la vue générale, les projets, l'explorateur de tables et de lignes, le stockage, les clés API et les paramètres de compte. Elle est prévue pour les écrans de bureau et mobiles.
 
-## Déploiement web (Render)
+## Site web sur GitHub Pages
 
-Le dépôt contient un `render.yaml` et un `Dockerfile`. Pour déployer :
+Le site public est dans `docs/` et est déployé par GitHub Actions avec `.github/workflows/pages-deploy.yml`.
 
-1. Ouvrir Render et choisir **New > Blueprint**.
-2. Connecter le dépôt GitHub `thouars/Logabase`.
-3. Laisser Render lire `render.yaml`, puis lancer le déploiement.
-4. Une fois le service démarré, ouvrir l'URL Render suivie de `/dashboard`.
+1. Dans le dépôt GitHub, ouvrir **Settings → Pages**.
+2. Dans **Build and deployment**, sélectionner **GitHub Actions** comme source.
+3. Chaque push sur `main` déclenche ensuite la publication du site.
 
-Le Blueprint provisionne un service web et une base PostgreSQL. Le conteneur applique les migrations SQL au démarrage avant de lancer l'API. Les migrations sont idempotentes et peuvent être rejouées lors des redémarrages.
+URL prévue : `https://thouars.github.io/Logabase/`.
 
-**Limites du plan gratuit :** les services gratuits peuvent s'endormir après une période d'inactivité, et le stockage local du conteneur n'est pas un stockage de fichiers durable. Les fichiers téléversés peuvent être perdus lors d'un redéploiement ou d'un remplacement d'instance. Pour un usage réel, il faudra activer un disque persistant ou un stockage objet compatible S3 et choisir une offre adaptée. Vérifiez les conditions et éventuels coûts affichés par Render avant de valider la création des ressources.
+**Limite importante :** GitHub Pages héberge uniquement des fichiers statiques. La console publiée est une interface de démonstration ; les projets créés dans cette version sont conservés dans le navigateur. Les comptes réels, PostgreSQL, les routes API et le stockage persistant ne peuvent pas être exécutés par GitHub Pages. Le code du backend Node.js et les migrations SQL restent versionnés dans ce dépôt, mais il faudra un environnement d'exécution pour les rendre accessibles en ligne. Aucun hébergeur externe n'est configuré dans ce projet.
 
 ## Développement local
 
