@@ -5,6 +5,7 @@ import { closeDatabase } from "./database.js";
 import { registerHealthRoute } from "./routes/health.js";
 import { registerReadyRoute } from "./routes/ready.js";
 import { registerAuthRoutes } from "./routes/auth.js";
+import { registerProjectRoutes } from "./routes/projects.js";
 
 export async function buildApp() {
   const app = Fastify({
@@ -23,6 +24,7 @@ export async function buildApp() {
   await registerHealthRoute(app);
   await registerReadyRoute(app);
   await registerAuthRoutes(app);
+  await registerProjectRoutes(app);
 
   app.addHook("onClose", async () => {
     await closeDatabase();
