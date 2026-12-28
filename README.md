@@ -47,7 +47,13 @@ Projets (session requise) :
 - `PATCH /projects/:id` : modifie le nom ou le slug (owner/admin).
 - `DELETE /projects/:id` : supprime un projet (owner uniquement).
 
-Les sessions sont des jetons aléatoires stockés sous forme de hash en base et transmis dans un cookie HttpOnly, SameSite Strict. En production, le cookie utilise Secure. Les routes de création de compte et de connexion sont limitées en fréquence.
+Clés API :
+- `GET /projects/:id/keys` : liste les clés (owner/admin).
+- `POST /projects/:id/keys` : crée une clé avec des scopes limités. Le secret complet n'est retourné qu'une seule fois.
+- `DELETE /projects/:id/keys/:keyId` : révoque une clé.
+- `GET /v1/project` : vérifie une clé transmise dans l'en-tête `x-logabase-key` et retourne les informations du projet.
+
+Les sessions sont des jetons aléatoires stockés sous forme de hash en base et transmis dans un cookie HttpOnly, SameSite Strict. En production, le cookie utilise Secure. Les routes de création de compte et de connexion sont limitées en fréquence. Les secrets des clés API ne sont jamais stockés en clair.
 
 ## Base de données
 
@@ -84,6 +90,7 @@ apps/
       database.ts
       server.ts
       routes/
+        api-keys.ts
         auth.ts
         health.ts
         projects.ts
@@ -103,9 +110,9 @@ database/
 
 ## État du développement
 
-**Socle API, AUTH et gestion initiale des projets en cours de validation.** Les endpoints de compte, session et gestion des projets sont présents. Les contrôles d'accès aux projets reposent sur les appartenances et les rôles owner/admin.
+**Socle API, AUTH, gestion des projets et gestion initiale des clés API.** Les endpoints de compte, session, gestion des projets et création/révocation de clés sont présents. Les contrôles d'accès aux projets reposent sur les appartenances et les rôles owner/admin.
 
-Les fonctions de vérification d'adresse, récupération de compte, authentification multifacteur, gestion des invitations, clés API utilisables, stockage de fichiers et dashboard restent à développer. La base PostgreSQL doit être configurée et les migrations appliquées avant utilisation.
+Les fonctions de vérification d'adresse, récupération de compte, authentification multifacteur, gestion des invitations, API de données générique, stockage de fichiers et dashboard restent à développer. La base PostgreSQL doit être configurée et les migrations appliquées avant utilisation.
 
 ## Principes
 
