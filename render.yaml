@@ -1,0 +1,26 @@
+databases:
+  - name: logabase-db
+    databaseName: logabase
+    user: logabase
+    plan: free
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: logabase
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: logabase-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "true"
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_ENV
+        value: production
+      - key: LOGABASE_STORAGE_DIR
+        value: .logabase-storage
