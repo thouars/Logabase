@@ -32,7 +32,7 @@ Projets (session requise) : GET /projects, POST /projects, GET /projects/:id, PA
 
 Clés API : GET /projects/:id/keys, POST /projects/:id/keys (secret montré une seule fois), DELETE /projects/:id/keys/:keyId et GET /v1/project avec l'en-tête x-logabase-key.
 
-Base de données par projet (session requise) : GET /projects/:id/database/tables liste les tables, POST /projects/:id/database/tables crée une table isolée, GET /projects/:id/database/tables/:table/rows liste les lignes avec pagination. Les types de colonnes sont limités à une liste autorisée et les identifiants SQL sont validés.
+Base de données par projet (session requise) : GET /projects/:id/database/tables liste les tables, POST /projects/:id/database/tables crée une table isolée, GET /projects/:id/database/tables/:table/rows liste les lignes avec pagination, POST sur la même route insère une ligne, PATCH /projects/:id/database/tables/:table/rows/:rowId modifie une ligne et DELETE sur cette route la supprime. Les types de colonnes sont limités à une liste autorisée, les identifiants SQL sont validés et les valeurs sont transmises par paramètres.
 
 Stockage : GET /projects/:id/storage, POST /projects/:id/storage (multipart, 10 Mo maximum), GET /projects/:id/storage/:objectId et DELETE /projects/:id/storage/:objectId.
 
@@ -72,7 +72,7 @@ GitHub Actions exécute ces vérifications à chaque push sur main et lors des p
 
 ## État du développement
 
-Première version du socle API, AUTH, CORE, gestion de tables isolées, clés API, stockage local et console web. Les endpoints de compte, session, gestion des projets, création/révocation de clés, téléversement de fichiers et création/liste des tables sont présents.
+Première version du socle API, AUTH, CORE, gestion de tables isolées, clés API, stockage local et console web. Les endpoints de compte, session, gestion des projets, création/révocation de clés, téléversement de fichiers et création/liste des tables et opérations CRUD sur les lignes sont présents.
 
 La vérification d'adresse, la récupération de compte, l'authentification multifacteur, les invitations, les opérations CRUD génériques sur les lignes, l'accès aux tables par clé API, le stockage objet durable, les politiques de sécurité par ligne et un dashboard complet restent à développer. PostgreSQL doit être configuré et les migrations appliquées avant utilisation.
 
