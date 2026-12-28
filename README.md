@@ -50,7 +50,7 @@ Ne commitez jamais .env, un mot de passe ou une clé réelle.
 
 ## Console web
 
-La console fournit une page de connexion/inscription, l'état du service, la liste des projets et la création de projets. Elle est servie par l'API sur /dashboard.
+La console web responsive est servie par l'API sur /dashboard. Elle comprend une connexion/inscription, une vue générale, la gestion des projets, l'exploration des tables et lignes, l'import et la gestion des fichiers, la création/révocation des clés API et les paramètres du compte. L'interface s'adapte aux écrans mobiles et de bureau. Les pages DATABASE, STORAGE et API utilisent les routes authentifiées du backend.
 
 ## Commandes
 
@@ -72,7 +72,7 @@ GitHub Actions exécute ces vérifications à chaque push sur main et lors des p
 
 ## État du développement
 
-Première version du socle API, AUTH, CORE, gestion de tables isolées, clés API, stockage local et console web. Les endpoints de compte, session, gestion des projets, création/révocation de clés, téléversement de fichiers et création/liste des tables et opérations CRUD sur les lignes sont présents.
+Première version du socle API, AUTH, CORE, gestion de tables isolées, clés API, stockage local et console web multi-modules. La console permet de gérer les projets, consulter les tables et leurs lignes, importer/supprimer/télécharger des fichiers et générer/révoquer des clés API. Les endpoints de compte, session, gestion des projets, création/révocation de clés, téléversement de fichiers et opérations CRUD sur les lignes sont présents.
 
 La vérification d'adresse, la récupération de compte, l'authentification multifacteur, les invitations, les opérations CRUD génériques sur les lignes, l'accès aux tables par clé API avec scopes database:read et database:write, le stockage objet durable, les politiques de sécurité par ligne et un dashboard complet restent à développer. PostgreSQL doit être configuré et les migrations appliquées avant utilisation.
 
