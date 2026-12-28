@@ -8,11 +8,10 @@
     "skipLibCheck": true,
     "outDir": "dist",
     "rootDir": ".",
-    "types": [
-      "node"
-    ]
+    "types": ["node"]
   },
   "include": [
-    "apps/**/*.ts"
+    "apps/**/*.ts",
+    "scripts/**/*.ts"
   ]
 }
