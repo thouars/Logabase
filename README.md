@@ -28,28 +28,38 @@ npm run dev
 
 L'API écoute par défaut sur le port 3000.
 
-## Vérification de l'API
+## API
 
 - `GET /health` : vérifie que le processus API répond.
-- `GET /health/ready` : vérifie que PostgreSQL est configuré et joignable. Retourne HTTP 503 si la base est absente ou indisponible.
+- `GET /health/ready` : vérifie que PostgreSQL est configuré et joignable.
+- `POST /auth/register` : crée un compte avec une adresse e-mail et un mot de passe de 12 à 128 caractères.
+- `POST /auth/login` : ouvre une session.
+- `POST /auth/logout` : révoque la session courante.
+- `GET /auth/me` : retourne l'utilisateur de la session courante.
+
+Les sessions sont des jetons aléatoires stockés sous forme de hash en base et transmis dans un cookie HttpOnly, SameSite Strict. En production, le cookie utilise Secure. Les routes de création de compte et de connexion sont limitées en fréquence.
 
 ## Base de données
 
-La première migration crée les tables de contrôle suivantes :
-
-- `projects` : projets LOGABASE.
-- `project_api_keys` : clés API dont seul le hash du secret est stocké.
-- `project_members` : membres et rôles par projet.
-- `audit_logs` : journal d'audit.
-- `logabase_schema_migrations` : versions de schéma appliquées.
-
-Après avoir créé une base PostgreSQL, appliquez la migration initiale :
+Appliquez les migrations dans l'ordre après avoir créé une base PostgreSQL :
 
 ```bash
 psql "$DATABASE_URL" -f database/migrations/0001_initial_schema.sql
+psql "$DATABASE_URL" -f database/migrations/0002_auth.sql
 ```
 
+La migration initiale crée les projets, clés API, membres, journaux d'audit et versions de schéma. La migration AUTH ajoute les comptes et sessions.
+
 Ne commitez jamais le fichier `.env`, un mot de passe ou une clé réelle. Utilisez des secrets distincts pour chaque environnement.
+
+## Commandes
+
+- `npm run dev` : démarre l'API en mode développement.
+- `npm run typecheck` : vérifie les types TypeScript.
+- `npm test` : exécute les tests automatisés.
+- `npm run build` : compile le projet.
+
+GitHub Actions exécute ces vérifications à chaque push sur `main` et lors des pull requests.
 
 ## Architecture actuelle
 
@@ -58,36 +68,33 @@ apps/
   api/
     src/
       app.ts
+      auth/
+        crypto.ts
+        session.ts
       database.ts
       server.ts
       routes/
+        auth.ts
         health.ts
         ready.ts
     test/
+      auth-crypto.test.ts
       health.test.ts
 database/
   migrations/
     0001_initial_schema.sql
+    0002_auth.sql
 .github/
   workflows/
     ci.yml
 .env.example
 ```
 
-## Commandes
-
-- `npm run dev` : démarre l'API en mode développement.
-- `npm run typecheck` : vérifie les types TypeScript.
-- `npm test` : exécute les tests de l'API.
-- `npm run build` : compile le projet.
-
-Une pipeline GitHub Actions exécute ces vérifications à chaque push sur `main` et lors des pull requests.
-
 ## État du développement
 
-**Phase 1 — socle technique en cours.** Le serveur HTTP, le pool PostgreSQL, les contrôles de disponibilité, le premier schéma de gestion et un test de santé sont présents dans le dépôt.
+**Socle API et première version AUTH en cours de validation.** Le serveur HTTP, le pool PostgreSQL, les contrôles de disponibilité, les migrations de contrôle, les routes de compte et de session, ainsi que des tests de cryptographie sont présents.
 
-L'authentification, les endpoints de gestion de projets, les clés API utilisables, le stockage de fichiers et le dashboard ne sont pas encore implémentés. La migration SQL doit être appliquée à une instance PostgreSQL avant que le contrôle de disponibilité puisse répondre positivement.
+L'authentification par e-mail n'inclut pas encore la vérification d'adresse, la récupération de compte, l'authentification multifacteur ni les outils d'administration. Les endpoints de gestion de projets, les clés API utilisables, le stockage de fichiers et le dashboard restent à développer. La migration SQL doit être appliquée à une instance PostgreSQL avant de pouvoir utiliser AUTH.
 
 ## Principes
 
