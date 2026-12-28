@@ -38,3 +38,14 @@ test("storage endpoints fail closed when database is unavailable", async () => {
   assert.equal(response.statusCode, 503);
   assert.deepEqual(response.json(), { error: "database_unavailable" });
 });
+
+test("dashboard route serves the LOGABASE console", async () => {
+  const response = await app.inject({
+    method: "GET",
+    url: "/dashboard",
+  });
+
+  assert.equal(response.statusCode, 200);
+  assert.match(response.headers["content-type"] ?? "", /text\/html/);
+  assert.match(response.body, /LOGABASE/);
+});
