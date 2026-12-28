@@ -2,7 +2,7 @@
 
 LOGABASE est une plateforme backend indépendante inspirée des plateformes BaaS. Le projet construit progressivement son propre socle technique : API, gestion des projets, authentification, base de données et stockage.
 
-## Modules prévus
+## Modules
 
 - **LOGABASE CORE** : configuration et orchestration des projets.
 - **LOGABASE DATABASE** : PostgreSQL, tables, relations et migrations.
@@ -13,7 +13,7 @@ LOGABASE est une plateforme backend indépendante inspirée des plateformes BaaS
 
 ## Démarrage local
 
-Prérequis : Node.js 20 ou supérieur et PostgreSQL.
+Prérequis : Node.js 22 ou supérieur et PostgreSQL.
 
 ```bash
 npm install
@@ -30,12 +30,22 @@ L'API écoute par défaut sur le port 3000.
 
 ## API
 
+Santé :
 - `GET /health` : vérifie que le processus API répond.
 - `GET /health/ready` : vérifie que PostgreSQL est configuré et joignable.
-- `POST /auth/register` : crée un compte avec une adresse e-mail et un mot de passe de 12 à 128 caractères.
+
+Comptes et sessions :
+- `POST /auth/register` : crée un compte (mot de passe de 12 à 128 caractères).
 - `POST /auth/login` : ouvre une session.
 - `POST /auth/logout` : révoque la session courante.
 - `GET /auth/me` : retourne l'utilisateur de la session courante.
+
+Projets (session requise) :
+- `GET /projects` : liste les projets accessibles à l'utilisateur.
+- `POST /projects` : crée un projet et attribue le rôle owner au créateur.
+- `GET /projects/:id` : affiche un projet auquel l'utilisateur appartient.
+- `PATCH /projects/:id` : modifie le nom ou le slug (owner/admin).
+- `DELETE /projects/:id` : supprime un projet (owner uniquement).
 
 Les sessions sont des jetons aléatoires stockés sous forme de hash en base et transmis dans un cookie HttpOnly, SameSite Strict. En production, le cookie utilise Secure. Les routes de création de compte et de connexion sont limitées en fréquence.
 
@@ -48,7 +58,7 @@ psql "$DATABASE_URL" -f database/migrations/0001_initial_schema.sql
 psql "$DATABASE_URL" -f database/migrations/0002_auth.sql
 ```
 
-La migration initiale crée les projets, clés API, membres, journaux d'audit et versions de schéma. La migration AUTH ajoute les comptes et sessions.
+La première migration crée les projets, clés API, membres, journaux d'audit et versions de schéma. La migration AUTH ajoute les comptes et sessions.
 
 Ne commitez jamais le fichier `.env`, un mot de passe ou une clé réelle. Utilisez des secrets distincts pour chaque environnement.
 
@@ -76,6 +86,7 @@ apps/
       routes/
         auth.ts
         health.ts
+        projects.ts
         ready.ts
     test/
       auth-crypto.test.ts
@@ -92,9 +103,9 @@ database/
 
 ## État du développement
 
-**Socle API et première version AUTH en cours de validation.** Le serveur HTTP, le pool PostgreSQL, les contrôles de disponibilité, les migrations de contrôle, les routes de compte et de session, ainsi que des tests de cryptographie sont présents.
+**Socle API, AUTH et gestion initiale des projets en cours de validation.** Les endpoints de compte, session et gestion des projets sont présents. Les contrôles d'accès aux projets reposent sur les appartenances et les rôles owner/admin.
 
-L'authentification par e-mail n'inclut pas encore la vérification d'adresse, la récupération de compte, l'authentification multifacteur ni les outils d'administration. Les endpoints de gestion de projets, les clés API utilisables, le stockage de fichiers et le dashboard restent à développer. La migration SQL doit être appliquée à une instance PostgreSQL avant de pouvoir utiliser AUTH.
+Les fonctions de vérification d'adresse, récupération de compte, authentification multifacteur, gestion des invitations, clés API utilisables, stockage de fichiers et dashboard restent à développer. La base PostgreSQL doit être configurée et les migrations appliquées avant utilisation.
 
 ## Principes
 
