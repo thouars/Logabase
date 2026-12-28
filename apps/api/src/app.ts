@@ -1,13 +1,28 @@
 import Fastify from "fastify";
+import cookie from "@fastify/cookie";
+import rateLimit from "@fastify/rate-limit";
 import { closeDatabase } from "./database.js";
 import { registerHealthRoute } from "./routes/health.js";
 import { registerReadyRoute } from "./routes/ready.js";
+import { registerAuthRoutes } from "./routes/auth.js";
 
 export async function buildApp() {
-  const app = Fastify({ logger: true });
+  const app = Fastify({
+    logger: true,
+    bodyLimit: 16 * 1024,
+    trustProxy: false,
+  });
+
+  await app.register(cookie);
+  await app.register(rateLimit, {
+    global: false,
+    max: 8,
+    timeWindow: "1 minute",
+  });
 
   await registerHealthRoute(app);
   await registerReadyRoute(app);
+  await registerAuthRoutes(app);
 
   app.addHook("onClose", async () => {
     await closeDatabase();
