@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { database } from "../database.js";
 import { getAuthenticatedUser } from "../auth/session.js";
 
@@ -47,8 +47,8 @@ async function tableColumns(schema: string, table: string): Promise<Set<string>>
 }
 
 async function authorize(
-  request: Parameters<Parameters<FastifyInstance["get"]>[1]>[0],
-  reply: Parameters<Parameters<FastifyInstance["get"]>[1]>[1],
+  request: FastifyRequest,
+  reply: FastifyReply,
   projectId: string,
   write = false,
 ): Promise<{ id: string } | null> {
