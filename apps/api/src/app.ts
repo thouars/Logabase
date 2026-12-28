@@ -11,6 +11,7 @@ import { registerApiKeyRoutes } from "./routes/api-keys.js";
 import { registerStorageRoutes } from "./routes/storage.js";
 import { registerDashboardRoute } from "./routes/dashboard.js";
 import { registerDatabaseRoutes } from "./routes/database.js";
+import { registerPublicDataRoutes } from "./routes/public-data.js";
 
 export async function buildApp() {
   const app = Fastify({
@@ -40,6 +41,7 @@ export async function buildApp() {
   await registerApiKeyRoutes(app);
   await registerStorageRoutes(app);
   await registerDatabaseRoutes(app);
+  await registerPublicDataRoutes(app);
   await registerDashboardRoute(app);
 
   app.addHook("onClose", async () => {
